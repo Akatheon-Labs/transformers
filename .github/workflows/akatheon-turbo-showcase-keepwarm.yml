@@ -16,11 +16,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      # Turbo 1.3.2 keys certificates by suite (akatheon-turbo-certs-<suite>-<commit>): the base's entry is the newest
+      # one with that prefix, and it counts only when its key ends with the base's commit
       - uses: actions/cache/restore@v4
         id: certs
         with:
-          path: .akatheon-ci/certs.json
-          key: akatheon-ci-certs-${{ github.sha }}
+          path: |
+            .akatheon-ci/certs.json
+            .akatheon-ci/certs.sig
+          key: akatheon-turbo-certs-keepwarm-${{ github.sha }}
+          restore-keys: akatheon-turbo-certs-
       - uses: actions/cache/restore@v4
         id: testmon
         with:
@@ -29,7 +34,7 @@ jobs:
       - name: Record them again if either is gone
         env:
           GH_TOKEN: ${{ github.token }}
-          CERTS: ${{ steps.certs.outputs.cache-hit }}
+          CERTS: ${{ endsWith(steps.certs.outputs.cache-matched-key, github.sha) }}
           TESTMON: ${{ steps.testmon.outputs.cache-hit }}
         run: |
           echo "base ${GITHUB_SHA::10}: certificates ${CERTS:-missing}, testmon database ${TESTMON:-missing}" | tee -a "$GITHUB_STEP_SUMMARY"

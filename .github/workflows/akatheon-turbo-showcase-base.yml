@@ -132,10 +132,19 @@ jobs:
           mkdir -p .akatheon-ci
           python3 .github/akatheon-showcase/merge_certs.py "$A" .akatheon-ci/certs.json "${parts[@]}" | tee "$RUNNER_TEMP/merge.txt"
           { echo "### Akatheon Turbo: certificates recorded in ${#parts[@]} of 16 parts and merged"; echo; echo '```'; cat "$RUNNER_TEMP/merge.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "$A" > "$RUNNER_TEMP/turbo_dir"
+      - name: The suite's cache key (Turbo 1.3.2 keys certificates by suite, as the pull request jobs look them up)
+        id: suite
+        env:
+          AKCI_COMMAND: ${{ env.TEST_CMD }}
+          AKCI_CERTS_DIR: .akatheon-ci
+        run: '"$(cat "$RUNNER_TEMP/turbo_dir")/bin/akatheon-ci" action key'
       - uses: actions/cache/save@v4
         with:
-          path: .akatheon-ci/certs.json
-          key: akatheon-ci-certs-${{ github.sha }}
+          path: |
+            .akatheon-ci/certs.json
+            .akatheon-ci/certs.sig
+          key: akatheon-turbo-certs-${{ steps.suite.outputs.id }}-${{ github.sha }}
       - name: An encrypted copy of the certificates (read back to dry-run the demo pull requests)
         env:
           HF_ASSETS_KEY: ${{ secrets.HF_ASSETS_KEY }}

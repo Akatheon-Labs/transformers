@@ -17,8 +17,8 @@ def key(x):
 
 
 def expanded(c, path):
-    """the plain form of certificates written in Turbo 1.5's base-1 form (certs14.rs shared_expanded); plain ones as
-    they are"""
+    """the plain form of certificates written in Turbo 1.5's base-1 form (each file's shared part: the suite-wide base
+    without its "-" items, plus its "+" items, as Turbo reads it); plain ones as they are"""
     assert "lists_form" not in c, f"{path}: certificates with their lists as ids (an RSpec suite's form): not a Python part"
     form = c.get("file_shared_form")
     if form is None:
